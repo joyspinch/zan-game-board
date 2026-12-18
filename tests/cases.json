@@ -1,0 +1,17 @@
+{
+  "board_search": {
+    "arc": true,
+    "out": "tests/conformance/board_search.out",
+    "src": "tests/conformance/board_search.zan"
+  },
+  "game_board": {
+    "arc": true,
+    "out": "tests/conformance/game_board.out",
+    "src": "tests/conformance/game_board.zan"
+  },
+  "game_go_board": {
+    "arc": true,
+    "out": "tests/conformance/game_go_board.out",
+    "src": "tests/conformance/game_go_board.zan"
+  }
+}
