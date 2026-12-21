@@ -5,7 +5,36 @@ namespace Zan.Game.Board;
 // 回合制棋盘对局核心：持有棋盘、回合状态、规则与指令日志。
 // 指令必须来自当前玩家并通过规则校验才会生效，生效后
 // 自动编号并记录（含状态哈希）供回放/回滚。
+internal class DelegateBoardRules : IBoardRules {
+    private Func<BoardMatch, BoardCommand, bool> validateFn;
+    private Func<BoardMatch, BoardCommand, bool> applyFn;
+
+    public DelegateBoardRules(
+        Func<BoardMatch, BoardCommand, bool> validateFn,
+        Func<BoardMatch, BoardCommand, bool> applyFn
+    ) {
+        this.validateFn = validateFn;
+        this.applyFn = applyFn;
+    }
+
+    public bool Validate(BoardMatch match, BoardCommand command) {
+        return this.validateFn == null ? true : this.validateFn(match, command);
+    }
+
+    public bool Apply(BoardMatch match, BoardCommand command) {
+        return this.applyFn != null && this.applyFn(match, command);
+    }
+}
+
 public class BoardMatch {
+    public static BoardMatch Create(
+        GridBoard board,
+        int playerCount,
+        Func<BoardMatch, BoardCommand, bool> applyFn,
+        Func<BoardMatch, BoardCommand, bool> validateFn = null
+    ) {
+        return new BoardMatch(board, playerCount, new DelegateBoardRules(validateFn, applyFn));
+    }
     public GridBoard board;
     public TurnState turn;
     public IBoardRules rules;
