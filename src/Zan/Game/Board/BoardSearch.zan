@@ -32,11 +32,11 @@ public class BoardSearch {
     // 最佳着法对应的分数（当前行棋方视角）。
     public int LastScore;
 
-    BoardMoveOrderFn orderFn;
-    Stopwatch clock;
+    BoardMoveOrderFn? orderFn;
+    Stopwatch? clock;
     bool aborted;
     int rootBest;
-    private int[][] scoreScratch;
+    private int[][]? scoreScratch;
 
     public BoardSearch(int maxDepth) {
         this.MaxDepth = maxDepth;
@@ -77,8 +77,8 @@ public class BoardSearch {
         this.Best = moves[0];
         if (this.orderFn != null) { this.SortByScoreAtDepth(moves, this.orderFn, 0); }
         if (this.clock == null) { this.clock = new Stopwatch(); }
-        this.clock.Reset();
-        this.clock.Start();
+        this.clock!.Reset();
+        this.clock!.Start();
         for (int depth = 1; depth <= this.MaxDepth; depth = depth + 1) {
             // 迭代加深主变着法（PV）置顶，最大化后续深度的 Alpha-Beta 剪枝率
             if (depth > 1) {
@@ -96,7 +96,7 @@ public class BoardSearch {
             this.CompletedDepth = depth;
             this.LastScore = score;
         }
-        this.clock.Stop();
+        this.clock!.Stop();
         return this.Best;
     }
 
@@ -137,7 +137,7 @@ public class BoardSearch {
         if (depth <= 0 || game.IsTerminal()) { return game.Evaluate(); }
         List<int> moves = game.GenerateMoves();
         if (moves.Count == 0) { return -BoardSearch.Mate(); }
-        if (this.orderFn != null) { this.SortByScoreAtDepth(moves, this.orderFn, depth); }
+        if (this.orderFn != null) { this.SortByScoreAtDepth(moves, this.orderFn!, depth); }
         int best = -BoardSearch.Inf();
         for (int i = 0; i < moves.Count; i = i + 1) {
             game.ApplyMove(moves[i]);
@@ -156,7 +156,7 @@ public class BoardSearch {
     public bool TimedOut() {
         if (this.TimeLimitMs <= 0) { return false; }
         if (this.clock == null) { return false; }
-        return this.clock.ElapsedMilliseconds() > (double)this.TimeLimitMs;
+        return this.clock!.ElapsedMilliseconds() > (double)this.TimeLimitMs;
     }
 
     // 终局分数量级：游戏给 ±1000000 级别的胜负分即可。
@@ -164,7 +164,7 @@ public class BoardSearch {
     // 搜索窗口的无穷大。
     public static int Inf() { return 1000000000; }
 
-    private void SortByScoreAtDepth(List<int> moves, BoardMoveOrderFn fn, int ply) {
+    private void SortByScoreAtDepth(List<int> moves, BoardMoveOrderFn? fn, int ply) {
         int n = moves.Count;
         if (n < 2) { return; }
         int[] scores;
@@ -190,9 +190,9 @@ public class BoardSearch {
         BoardSearch.SortByScoreWithBuf(moves, fn, scores);
     }
 
-    private static void SortByScoreWithBuf(List<int> moves, BoardMoveOrderFn fn, int[] scores) {
+    private static void SortByScoreWithBuf(List<int> moves, BoardMoveOrderFn? fn, int[] scores) {
         int n = moves.Count;
-        for (int i = 0; i < n; i = i + 1) { scores[i] = fn(moves[i]); }
+        for (int i = 0; i < n; i = i + 1) { scores[i] = fn!(moves[i]); }
         for (int i = 1; i < n; i = i + 1) {
             int mv = moves[i];
             int sc = scores[i];

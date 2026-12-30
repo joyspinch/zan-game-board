@@ -5,7 +5,7 @@ namespace Zan.Game.Board;
 // 寻路结果：格子坐标点序列（起点到终点，含两端）。
 // 通过 Found 区分"找到路径"与"不可达/参数非法"（二者都是空路径）。
 public class GridPath {
-    public List<GridPoint> points;
+    public List<GridPoint> points = new List<GridPoint>();
 
     // 创建空路径（Found 为 false）。
     public static GridPath Empty() {

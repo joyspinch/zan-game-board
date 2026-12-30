@@ -142,13 +142,13 @@ public class GoBoard {
 
     // 落子并把被提子的坐标写进 captured（可为 null）。
     // 非法（占位 / 打劫禁着 / 自杀无气）返回 -1，棋盘与计数都不变。
-    public int Play(int x, int y, int color, List<int> captured) {
+    public int Play(int x, int y, int color, List<int>? captured) {
         return this.ApplyMove(x, y, color, captured, true);
     }
 
     // 落子核心。applyState=false 时只演算、不落状态（试探用）：
     // 不写 KoPoint / LastMove / pass 计数 / 提子计数。
-    public int ApplyMove(int x, int y, int color, List<int> captured, bool applyState) {
+    public int ApplyMove(int x, int y, int color, List<int>? captured, bool applyState) {
         if (color != GoBoard.Black && color != GoBoard.White) { return -1; }
         if (this.At(x, y) != GoBoard.Empty) { return -1; }
         int n = this.Size;
